@@ -1,0 +1,24 @@
+{
+  "name": "subitem-automations",
+  "version": "1.0.0",
+  "private": true,
+  "description": "monday.com automation app: subitem status recipes",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "start:local": "node --use-system-ca src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/app.test.js test/oauth.test.js test/resilience.test.js test/tenants.test.js test/e2e.test.js",
+    "gen:key": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\"",
+    "installs": "node scripts/read-installs.mjs"
+  },
+  "dependencies": {
+    "@mondaycom/apps-sdk": "^3.3.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

@@ -1,0 +1,14 @@
+# Never upload these with `mapps code:push`.
+node_modules/
+.env
+.env.*
+*.db.json
+*.log
+.mappsconfig
+.vscode/
+.git/
+test/
+code.tar.gz
+logs/
+code.tar.gz
+logs/
