@@ -1,0 +1,63 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 (same as monday code)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  deploy:
+    name: deploy
+    needs: test
+    if: github.event_name == 'push' && github.ref_name == 'main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency: deploy-monday-code
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install monday apps CLI
+        run: npm install -g @mondaycom/apps-cli
+
+      - name: Log in to monday
+        run: mapps init -t "$MONDAY_TOKEN"
+        env:
+          MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
+
+      - name: Deploy to monday code
+        run: mapps code:push -i "$VERSION_ID"
+        env:
+          VERSION_ID: ${{ vars.MONDAY_APP_VERSION_ID }}
+
+      - name: Check the server is healthy
+        run: |
+          sleep 20
+          curl --fail --silent --show-error https://c6621-service-26205066-fe30ebc3.us.monday.app/health
